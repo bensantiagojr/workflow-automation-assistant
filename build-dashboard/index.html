@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social System Build Tracker</title>
+<style>
+  :root {
+    --forest: #142F1A;
+    --lime: #ACD968;
+    --green-text: #50721D;
+    --bg: #F9F9F7;
+    --card: #ffffff;
+    --ink: #1c261e;
+    --muted: #5d695f;
+    --line: #dfe3da;
+    --warn: #8a5a00;
+    --warn-bg: #fff4d6;
+    --you: #6b2d8a;
+    --you-bg: #f3e6fa;
+    --future: #5d695f;
+    --font: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 var(--font); }
+  header { background: var(--forest); color: #F9F9F7; padding: 28px 16px 24px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.6rem; }
+  header p { margin: 0; color: #cfd8cb; }
+  .progress { margin-top: 18px; }
+  .bar { height: 12px; background: #2b4a31; border-radius: 99px; overflow: hidden; }
+  .bar > span { display: block; height: 100%; background: var(--lime); width: 0; transition: width .3s; }
+  .progress-label { margin-top: 6px; font-size: .9rem; color: #cfd8cb; }
+  main { padding: 20px 16px 60px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .toolbar .spacer { flex: 1; }
+  button, select {
+    font: inherit; font-size: .9rem; padding: 6px 12px; border-radius: 8px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button:hover { border-color: var(--green-text); }
+  button.primary { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 14px; overflow: hidden; }
+  .card.done { opacity: .78; }
+  .card-head { display: flex; gap: 12px; align-items: flex-start; padding: 16px; }
+  .num {
+    flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--forest); color: #fff;
+    display: grid; place-items: center; font-weight: 700;
+  }
+  .card.done .num { background: var(--lime); color: var(--forest); }
+  .title-block { flex: 1; min-width: 0; }
+  .title-block h2 { margin: 0; font-size: 1.1rem; }
+  .title-block .summary { margin: 2px 0 0; color: var(--muted); font-size: .92rem; }
+  .badge { display: inline-block; font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 99px; margin-right: 6px; vertical-align: middle; }
+  .b-you { background: var(--you-bg); color: var(--you); }
+  .b-decision { background: var(--warn-bg); color: var(--warn); }
+  .b-future { background: #ececec; color: var(--future); }
+  .b-claude { background: #e4f1cf; color: var(--green-text); }
+  .status-select { flex: none; }
+  .body { border-top: 1px solid var(--line); padding: 4px 16px 16px; }
+  .next { background: #f1f7e6; border-left: 4px solid var(--lime); border-radius: 8px; padding: 10px 14px; margin: 14px 0; }
+  .next strong { color: var(--green-text); display: block; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
+  .next p { margin: 4px 0 0; }
+  h3 { font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 6px; }
+  ul.steps { list-style: none; margin: 0; padding: 0; }
+  ul.steps li { display: flex; gap: 10px; padding: 5px 0; align-items: flex-start; }
+  ul.steps input { margin-top: 5px; width: 18px; height: 18px; flex: none; accent-color: var(--green-text); }
+  ul.steps li.checked span { text-decoration: line-through; color: var(--muted); }
+  .cmd { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; overflow: hidden; }
+  .cmd .explain { padding: 8px 12px; font-size: .92rem; background: #fafaf7; }
+  .cmd .code { display: flex; align-items: center; gap: 8px; background: #101a12; color: #e6f0dc; padding: 8px 12px; }
+  .cmd code { flex: 1; font: .85rem/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+  .cmd .code button { background: #2b4a31; color: #fff; border-color: #2b4a31; padding: 3px 10px; font-size: .8rem; }
+  .decision { background: var(--warn-bg); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .decision label { display: block; font-weight: 600; margin-bottom: 6px; }
+  textarea { width: 100%; min-height: 60px; font: inherit; font-size: .92rem; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+  a { color: var(--green-text); }
+  .reference { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 6px 16px 14px; margin-top: 26px; }
+  .reference dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: .92rem; }
+  .reference dt { color: var(--muted); }
+  .reference dd { margin: 0; word-break: break-word; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 20px; }
+  @media (max-width: 560px) {
+    .card-head { flex-wrap: wrap; }
+    .status-select { width: 100%; }
+    .reference dl { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Social System Build Tracker</h1>
+    <p>Point of Rental + Record360 &mdash; what's left to stand up, and the next move for each item.</p>
+    <div class="progress">
+      <div class="bar"><span id="bar"></span></div>
+      <div class="progress-label" id="progress-label"></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="toolbar">
+    <button id="expand">Expand all</button>
+    <button id="collapse">Collapse all</button>
+    <span class="spacer"></span>
+    <button id="export">Save progress to file</button>
+    <button id="import">Load progress from file</button>
+    <button id="reset">Reset</button>
+    <input type="file" id="file" accept="application/json" hidden>
+  </div>
+
+  <div id="list"></div>
+
+  <section class="reference">
+    <h3>Quick reference (read-only)</h3>
+    <dl>
+      <dt>Asset repo</dt><dd><a href="https://github.com/bensantiagojr/social-asset-library" target="_blank" rel="noopener">github.com/bensantiagojr/social-asset-library</a></dd>
+      <dt>Brand repo</dt><dd><a href="https://github.com/Point-of-Rental/por-brand-design-system" target="_blank" rel="noopener">github.com/Point-of-Rental/por-brand-design-system</a></dd>
+      <dt>UTM sheet</dt><dd><a href="https://docs.google.com/spreadsheets/d/1PTOy9FugrZuvV58SasqIIHqjSJLEhBUBDdFZLQsv9gg" target="_blank" rel="noopener">Open the sheet</a> &mdash; you fill columns A&ndash;G and N&ndash;R. Columns H&ndash;M are formulas: never touch.</dd>
+      <dt>Asana project</dt><dd>Social Media Calendar (digital) &middot; gid 1202855667985941 &middot; Brand field gid 1214999357262881 (PoR 1214999357262882, R360 1214999357262883)</dd>
+      <dt>Metricool brands</dt><dd>Point of Rental Software = 5102406 &middot; Record360 = 5383044 &middot; use <code>createScheduledPost</code>, never <code>createScheduledPostForReview</code></dd>
+      <dt>Reviewers</dt><dd>PoR: Michael Peck + Andrew Sherrington &middot; R360: Bryan Osuszek</dd>
+      <dt>Where posts live</dt><dd>As Claude Design artifacts in Claude.ai chat &mdash; never in the asset repo.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    Your progress is saved in this browser only. Use "Save progress to file" if you want a backup or want to move it to another computer.
+    This page tracks the setup work &mdash; it doesn't build posts or touch Claude Design.
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- The checklist content ---------- */
+  var ITEMS = [
+    {
+      id: "repo",
+      title: "Repo setup (asset library)",
+      tag: "decision",
+      defaultStatus: "done",
+      summary: "social-asset-library is scaffolded. One decision left: where should it live?",
+      next: "Make the keep-or-transfer decision below. There's no deadline, and keeping it where it is costs you nothing.",
+      decision: {
+        question: "Where should social-asset-library live?",
+        options: [
+          "Undecided",
+          "Keep under my personal GitHub (for now)",
+          "Transfer to the Point-of-Rental org"
+        ]
+      },
+      steps: [
+        "Decide: keep personal or transfer (use the dropdown above)",
+        "If transferring: get an org owner to confirm you're allowed to receive/create repos in Point-of-Rental",
+        "If transferring: do the transfer in GitHub (steps below)",
+        "If transferring: re-install or re-authorize the Claude GitHub App on the repo in its new home",
+        "If transferring: update any saved links that mention the old address"
+      ],
+      details: [
+        "Why it's a decision, not a to-do: the repo works fine under your personal account. The upside of moving it is that the team owns it and it survives personnel changes. The catch is that creating repos in the Point-of-Rental org needed org-admin rights earlier, so a transfer will probably need an org owner to approve it.",
+        "A reasonable plan: keep it personal until your first end-to-end test post (item 6) proves the pipeline, then transfer. GitHub automatically forwards the old web address to the new one after a transfer, so nothing breaks right away."
+      ],
+      howto: [
+        "On GitHub, open the repo, then click Settings (the tab on the far right of the top row).",
+        "Scroll all the way down to the “Danger Zone” box and click “Transfer ownership.”",
+        "Type Point-of-Rental as the new owner and follow the prompts. If GitHub says you don't have permission, ask an org owner to help."
+      ]
+    },
+    {
+      id: "templates",
+      title: "Migrate Claude Design templates into por-brand-design-system",
+      tag: "claude",
+      defaultStatus: "todo",
+      summary: "Move your existing Claude Design templates into the brand repo's conventions layer.",
+      next: "Open the brand repo and read its README to see where templates belong. Then write down a plain list of the templates you have today (name + what each is for).",
+      steps: [
+        "Open por-brand-design-system on GitHub and read its README / folder layout",
+        "List every existing Claude Design template (name, brand, what it's for)",
+        "Decide which are keepers and which can be retired",
+        "In Claude.ai chat, with the brand repo attached, ask Claude to move the keepers into the repo's conventions layer",
+        "Review what landed in the repo and confirm it looks right",
+        "Confirm the chat skill (por-social-post-production) still points to the right place"
+      ],
+      details: [
+        "This is a small organizing job, not a coding job. The repo holds the rules (brand conventions); the finished posts stay as Claude Design artifacts.",
+        "The asset repo stays assets-only. Don't copy brand rules into it — the README there points to the brand repo instead."
+      ],
+      links: [{ label: "Open por-brand-design-system", url: "https://github.com/Point-of-Rental/por-brand-design-system" }]
+    },
+    {
+      id: "assets",
+      title: "Create the first real batch of assets",
+      tag: "claude",
+      defaultStatus: "todo",
+      summary: "Screenshots, equipment and vehicle cutouts for both brands — added to the repo with manifest entries. This is the biggest chunk.",
+      next: "Make a small first batch (about 5–10 images per brand) so you can test the pipeline, then use the helper script below to file them. Don't try to fill every category first.",
+      steps: [
+        "One-time: download the asset repo to your computer (command 1 below)",
+        "One-time: create the drop-in folders (command 2 below)",
+        "Generate or capture images (Magnific / ChatGPT / screenshots) — this happens outside this tool",
+        "Name each file with plain descriptive words, e.g. rental-dashboard-overview.png",
+        "Drop each file into the matching brand/category folder inside the inbox",
+        "Preview what the script will do (dry run, command 3)",
+        "Run the script for real (command 4)",
+        "Upload to GitHub (commands 5–7)",
+        "Spot-check manifest.json: tags make sense, nothing looks wrong"
+      ],
+      commands: [
+        {
+          explain: "1. Download the asset repo to your computer (do this once). It creates a folder called social-asset-library in whatever folder your terminal is in.",
+          cmd: "git clone https://github.com/bensantiagojr/social-asset-library.git"
+        },
+        {
+          explain: "2. Create an “inbox” folder (next to the repo) with an empty drop-in folder for every brand + category. Run this from the build-dashboard folder.",
+          cmd: "python3 add_assets.py --init --inbox ~/social-asset-inbox"
+        },
+        {
+          explain: "3. Dry run: shows what would happen to the files in your inbox and changes nothing. Safe to run as often as you like. Change “magnific” to chatgpt or other to match where the images came from.",
+          cmd: "python3 add_assets.py --inbox ~/social-asset-inbox --repo ~/social-asset-library --source magnific --rights generated-internal --dry-run"
+        },
+        {
+          explain: "4. For real: moves each file into the right assets folder, cleans up its name, and adds its entry to manifest.json. It never overwrites an existing file.",
+          cmd: "python3 add_assets.py --inbox ~/social-asset-inbox --repo ~/social-asset-library --source magnific --rights generated-internal"
+        },
+        {
+          explain: "5. Step into the repo folder (so the next commands act on it).",
+          cmd: "cd ~/social-asset-library"
+        },
+        {
+          explain: "6. Stage and save a snapshot of the new files. “git add -A” means “include everything that changed”; the message in quotes is just a label for the snapshot.",
+          cmd: "git add -A && git commit -m \"Add first asset batch\""
+        },
+        {
+          explain: "7. Upload the snapshot to GitHub.",
+          cmd: "git push"
+        },
+        {
+          explain: "Optional: check that the manifest and the files agree (flags missing files or bad entries).",
+          cmd: "python3 add_assets.py --check --repo ~/social-asset-library"
+        }
+      ],
+      details: [
+        "Tip: the script builds search tags from the file name. “rental-dashboard-overview.png” becomes tags rental, dashboard, overview (plus the category). Good file names = good tags. You can add extra tags to a whole batch with --tags \"mobile,2026\".",
+        "Tip: you can also use --tags and --rights differently for different batches — run the script once per batch.",
+        "If “python3” isn't found, install Python from python.org (free). Nothing else needs installing."
+      ]
+    },
+    {
+      id: "editorial",
+      title: "Enable the “por-editorial-style” skill in Claude.ai",
+      tag: "you",
+      defaultStatus: "todo",
+      summary: "A setting in your Claude.ai account — only you can switch it on.",
+      next: "In Claude.ai, open Settings and find the Skills list, then check whether por-editorial-style is switched on. If it is, tick this off.",
+      steps: [
+        "Open Claude.ai → Settings → Skills (menu names shift a little; look for the list of skills with on/off toggles)",
+        "Find por-editorial-style and switch it on",
+        "Start a new chat and ask it to “write a two-sentence PoR LinkedIn post” to confirm it applies the style"
+      ],
+      details: [
+        "Heads up: a skill with this name showed up as available in the session that built this tracker, so it may already be on for you. Check the toggle first — you might be done."
+      ],
+      links: [{ label: "Open Claude.ai", url: "https://claude.ai" }]
+    },
+    {
+      id: "metricool",
+      title: "Metricool integration",
+      tag: "decision",
+      defaultStatus: "todo",
+      summary: "The connector already works. The only open question: stay chat-driven, or script the staging step?",
+      next: "Nothing to build unless you say otherwise. Confirm the default (keep it chat-driven) in the dropdown, then tick this off.",
+      decision: {
+        question: "How should posts get staged in Metricool?",
+        options: [
+          "Undecided",
+          "Chat-driven via the skill (default)",
+          "Scripted / automated (would need a separate build)"
+        ]
+      },
+      steps: [
+        "Confirm the decision above",
+        "Check the skill always uses createScheduledPost (never createScheduledPostForReview)",
+        "Check the brand IDs in the skill: Point of Rental Software = 5102406, Record360 = 5383044"
+      ],
+      details: [
+        "Why chat-driven is the sensible default: the skill already calls the Metricool API correctly, and your sign-off in Asana is the only approval gate. Metricool's own review workflow is deliberately unused.",
+        "Your final sign-off is what triggers Metricool staging — not reviewer replies, since reviewers can be out of office."
+      ]
+    },
+    {
+      id: "e2e",
+      title: "First end-to-end test post",
+      tag: "claude",
+      defaultStatus: "todo",
+      summary: "Build one real post through the whole pipeline to prove everything works together.",
+      next: "Do this after items 3 and 4 (you need a few assets and the style skill). Pick one low-stakes PoR post and run it start to finish in Claude.ai chat.",
+      steps: [
+        "Pick a real, low-stakes post (PoR first; R360 later)",
+        "Build it in chat with por-social-post-production, pulling assets from the asset repo",
+        "Parent Asana task filed (“POR: <title>”) in Social Media Calendar (digital) with Brand = PoR",
+        "Slack DM “ready for your review” arrives — to you only",
+        "You review and give the go-ahead",
+        "Reviewer subtask “Review social <title>” is created and assigned (Michael Peck + Andrew Sherrington)",
+        "You give final sign-off",
+        "Post is staged in Metricool with createScheduledPost (brand 5102406)",
+        "UTM row added — one row per post per channel; only columns A–G and N–R filled",
+        "Repeat once for R360 (reviewer: Bryan Osuszek; brand 5383044)"
+      ],
+      details: [
+        "Write down anything that felt clunky as you go (use the notes box). Those notes are the to-do list for improving the skill."
+      ]
+    },
+    {
+      id: "phase2",
+      title: "Phase 2: analytics & competitor dashboard (later)",
+      tag: "future",
+      defaultStatus: "parked",
+      summary: "Performance and competitor dashboard from Metricool data. Parked — not urgent, not building it now.",
+      next: "Nothing right now. Revisit after the first end-to-end test post (item 6). When you're ready, ask in chat to scope it.",
+      steps: [
+        "Wait until item 6 is done",
+        "Decide which questions the dashboard must answer",
+        "Scope and build"
+      ],
+      details: [
+        "Metricool API access already works, so this should be a straightforward build when the time comes."
+      ]
+    }
+  ];
+
+  var STATUSES = [
+    ["todo", "Not started"],
+    ["doing", "In progress"],
+    ["done", "Done"],
+    ["parked", "Parked / later"]
+  ];
+
+  var TAG_LABELS = {
+    you: ["Action needed by you", "b-you"],
+    decision: ["Decision", "b-decision"],
+    future: ["Future", "b-future"],
+    claude: ["", ""]
+  };
+
+  /* ---------- Saved state (browser only) ---------- */
+  var KEY = "por-social-build-tracker-v1";
+  var state = load();
+
+  function load() {
+    var blank = { status: {}, steps: {}, notes: {}, decisions: {} };
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return blank;
+      var parsed = JSON.parse(raw);
+      return {
+        status: parsed.status || {},
+        steps: parsed.steps || {},
+        notes: parsed.notes || {},
+        decisions: parsed.decisions || {}
+      };
+    } catch (e) { return blank; }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode etc. */ }
+  }
+  function statusOf(item) { return state.status[item.id] || item.defaultStatus; }
+
+  /* ---------- Tiny DOM helper ---------- */
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "class") node.className = attrs[k];
+      else if (k === "text") node.textContent = attrs[k];
+      else if (k.indexOf("on") === 0) node.addEventListener(k.slice(2), attrs[k]);
+      else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) node.appendChild(c); });
+    return node;
+  }
+
+  /* ---------- Rendering ---------- */
+  var listEl = document.getElementById("list");
+
+  function render() {
+    // remember which cards are open
+    var open = {};
+    Array.prototype.forEach.call(listEl.querySelectorAll("details[data-id]"), function (d) {
+      open[d.getAttribute("data-id")] = d.open;
+    });
+    listEl.textContent = "";
+    ITEMS.forEach(function (item, idx) {
+      listEl.appendChild(renderCard(item, idx, open));
+    });
+    updateProgress();
+  }
+
+  function renderCard(item, idx, open) {
+    var status = statusOf(item);
+    var isDone = status === "done";
+    var card = el("div", { class: "card" + (isDone ? " done" : "") });
+
+    var select = el("select", { class: "status-select", "aria-label": "Status for " + item.title });
+    STATUSES.forEach(function (s) {
+      var o = el("option", { value: s[0], text: s[1] });
+      if (s[0] === status) o.selected = true;
+      select.appendChild(o);
+    });
+    select.addEventListener("change", function () {
+      state.status[item.id] = select.value;
+      save();
+      render();
+    });
+
+    var titleBlock = el("div", { class: "title-block" });
+    var h = el("h2");
+    var tl = TAG_LABELS[item.tag];
+    if (tl && tl[0]) h.appendChild(el("span", { class: "badge " + tl[1], text: tl[0] }));
+    h.appendChild(document.createTextNode(item.title));
+    titleBlock.appendChild(h);
+    titleBlock.appendChild(el("p", { class: "summary", text: item.summary }));
+
+    var head = el("div", { class: "card-head" }, [
+      el("div", { class: "num", text: isDone ? "✓" : String(idx + 1) }),
+      titleBlock,
+      select
+    ]);
+    card.appendChild(head);
+
+    var det = el("details", { "data-id": item.id });
+    var isOpen = item.id in open ? open[item.id] : !isDone && item.defaultStatus !== "parked";
+    det.open = isOpen;
+    det.appendChild(el("summary", { text: "Next action & details", style: "cursor:pointer;padding:8px 16px;color:#50721D;font-weight:600;border-top:1px solid #dfe3da;" }));
+
+    var body = el("div", { class: "body" });
+
+    body.appendChild(el("div", { class: "next" }, [
+      el("strong", { text: "Next action" }),
+      el("p", { text: item.next })
+    ]));
+
+    if (item.decision) {
+      var sel = el("select", { "aria-label": item.decision.question });
+      var cur = state.decisions[item.id] || item.decision.options[0];
+      item.decision.options.forEach(function (opt) {
+        var o = el("option", { value: opt, text: opt });
+        if (opt === cur) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener("change", function () { state.decisions[item.id] = sel.value; save(); });
+      body.appendChild(el("div", { class: "decision" }, [
+        el("label", { text: "Decision: " + item.decision.question }),
+        sel
+      ]));
+    }
+
+    if (item.steps && item.steps.length) {
+      body.appendChild(el("h3", { text: "Checklist" }));
+      var ul = el("ul", { class: "steps" });
+      var saved = state.steps[item.id] || [];
+      item.steps.forEach(function (text, i) {
+        var cb = el("input", { type: "checkbox", id: item.id + "-s" + i });
+        cb.checked = !!saved[i];
+        var li = el("li", { class: cb.checked ? "checked" : "" }, [cb, el("span", { text: text })]);
+        cb.addEventListener("change", function () {
+          var arr = state.steps[item.id] || [];
+          arr[i] = cb.checked;
+          state.steps[item.id] = arr;
+          li.className = cb.checked ? "checked" : "";
+          save();
+        });
+        ul.appendChild(li);
+      });
+      body.appendChild(ul);
+    }
+
+    if (item.commands && item.commands.length) {
+      body.appendChild(el("h3", { text: "Commands (each one explained)" }));
+      body.appendChild(el("p", { class: "summary", text: "Paste these into Terminal (Mac) or Command Prompt / PowerShell (Windows). Run them one at a time, in order." }));
+      item.commands.forEach(function (c) {
+        var btn = el("button", { text: "Copy" });
+        btn.addEventListener("click", function () { copyText(c.cmd, btn); });
+        body.appendChild(el("div", { class: "cmd" }, [
+          el("div", { class: "explain", text: c.explain }),
+          el("div", { class: "code" }, [el("code", { text: c.cmd }), btn])
+        ]));
+      });
+    }
+
+    if (item.howto) {
+      body.appendChild(el("h3", { text: "How to, click by click" }));
+      var ol = el("ol");
+      item.howto.forEach(function (t) { ol.appendChild(el("li", { text: t })); });
+      body.appendChild(ol);
+    }
+
+    if (item.details) {
+      body.appendChild(el("h3", { text: "Good to know" }));
+      item.details.forEach(function (t) { body.appendChild(el("p", { text: t })); });
+    }
+
+    if (item.links) {
+      item.links.forEach(function (l) {
+        body.appendChild(el("p", {}, [el("a", { href: l.url, target: "_blank", rel: "noopener", text: l.label + " →" })]));
+      });
+    }
+
+    body.appendChild(el("h3", { text: "Your notes" }));
+    var ta = el("textarea", { placeholder: "Anything you want to remember…", "aria-label": "Notes for " + item.title });
+    ta.value = state.notes[item.id] || "";
+    ta.addEventListener("input", function () { state.notes[item.id] = ta.value; save(); });
+    body.appendChild(ta);
+
+    det.appendChild(body);
+    card.appendChild(det);
+    return card;
+  }
+
+  function updateProgress() {
+    var counted = ITEMS.filter(function (i) { return i.id !== "phase2"; });
+    var done = counted.filter(function (i) { return statusOf(i) === "done"; }).length;
+    var pct = Math.round((done / counted.length) * 100);
+    document.getElementById("bar").style.width = pct + "%";
+    var parked = ITEMS.length - counted.length;
+    document.getElementById("progress-label").textContent =
+      done + " of " + counted.length + " build steps done" + (parked ? " (+ " + parked + " future item parked)" : "");
+  }
+
+  function copyText(text, btn) {
+    function ok() { btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy"; }, 1400); }
+    if (navigator.clipboard && window.isSecureContext !== false) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else { fallback(); }
+    function fallback() {
+      var t = document.createElement("textarea");
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); ok(); } catch (e) { btn.textContent = "Select & copy"; }
+      document.body.removeChild(t);
+    }
+  }
+
+  /* ---------- Toolbar ---------- */
+  function setAll(open) {
+    Array.prototype.forEach.call(listEl.querySelectorAll("details[data-id]"), function (d) { d.open = open; });
+  }
+  document.getElementById("expand").addEventListener("click", function () { setAll(true); });
+  document.getElementById("collapse").addEventListener("click", function () { setAll(false); });
+
+  document.getElementById("export").addEventListener("click", function () {
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "build-tracker-progress.json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+  var fileInput = document.getElementById("file");
+  document.getElementById("import").addEventListener("click", function () { fileInput.click(); });
+  fileInput.addEventListener("change", function () {
+    var f = fileInput.files && fileInput.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var p = JSON.parse(r.result);
+        state = { status: p.status || {}, steps: p.steps || {}, notes: p.notes || {}, decisions: p.decisions || {} };
+        save(); render();
+      } catch (e) { alert("That file doesn't look like a saved progress file."); }
+    };
+    r.readAsText(f);
+    fileInput.value = "";
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    if (confirm("Reset all progress, decisions and notes? This can't be undone.")) {
+      state = { status: {}, steps: {}, notes: {}, decisions: {} };
+      save(); render();
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
