@@ -57,6 +57,7 @@
   .b-you { background: var(--you-bg); color: var(--you); }
   .b-decision { background: var(--warn-bg); color: var(--warn); }
   .b-future { background: #ececec; color: var(--future); }
+  .card.handoff .num { background: var(--you); }
   .b-claude { background: #e4f1cf; color: var(--green-text); }
   .status-select { flex: none; }
   .body { border-top: 1px solid var(--line); padding: 4px 16px 16px; }
@@ -144,10 +145,11 @@
       title: "Repo setup (asset library)",
       tag: "decision",
       defaultStatus: "done",
-      summary: "social-asset-library is scaffolded. One decision left: where should it live?",
-      next: "Make the keep-or-transfer decision below. There's no deadline, and keeping it where it is costs you nothing.",
+      summary: "Created and checked: bensantiagojr/social-asset-library (private, personal account, all brand/category folders, empty manifest, README).",
+      next: "Nothing left to build. One optional decision: keep it under your personal GitHub, or move it to the Point-of-Rental org later. No deadline.",
       decision: {
         question: "Where should social-asset-library live?",
+        default: "Keep under my personal GitHub (for now)",
         options: [
           "Undecided",
           "Keep under my personal GitHub (for now)",
@@ -155,40 +157,38 @@
         ]
       },
       steps: [
-        "Decide: keep personal or transfer (use the dropdown above)",
-        "If transferring: get an org owner to confirm you're allowed to receive/create repos in Point-of-Rental",
+        "Repo created and verified",
+        "Decide: keep personal or transfer (dropdown above)",
+        "If transferring: an org owner confirms you can receive repos in Point-of-Rental",
         "If transferring: do the transfer in GitHub (steps below)",
-        "If transferring: re-install or re-authorize the Claude GitHub App on the repo in its new home",
-        "If transferring: update any saved links that mention the old address"
+        "If transferring: re-authorize the Claude GitHub App on the repo in its new home, and update saved links"
       ],
       details: [
-        "Why it's a decision, not a to-do: the repo works fine under your personal account. The upside of moving it is that the team owns it and it survives personnel changes. The catch is that creating repos in the Point-of-Rental org needed org-admin rights earlier, so a transfer will probably need an org owner to approve it.",
-        "A reasonable plan: keep it personal until your first end-to-end test post (item 6) proves the pipeline, then transfer. GitHub automatically forwards the old web address to the new one after a transfer, so nothing breaks right away."
+        "The repo works fine under your personal account. Moving it to the org mainly means the team owns it. Creating repos in the org needed org-admin rights earlier, so a transfer will probably need an org owner to approve it.",
+        "A reasonable plan: keep it personal until the first end-to-end test post (item 6) proves the pipeline, then transfer. GitHub forwards the old address to the new one after a transfer."
       ],
       howto: [
         "On GitHub, open the repo, then click Settings (the tab on the far right of the top row).",
         "Scroll all the way down to the “Danger Zone” box and click “Transfer ownership.”",
         "Type Point-of-Rental as the new owner and follow the prompts. If GitHub says you don't have permission, ask an org owner to help."
-      ]
+      ],
+      links: [{ label: "Open social-asset-library", url: "https://github.com/bensantiagojr/social-asset-library" }]
     },
     {
       id: "templates",
       title: "Migrate Claude Design templates into por-brand-design-system",
       tag: "claude",
-      defaultStatus: "todo",
-      summary: "Move your existing Claude Design templates into the brand repo's conventions layer.",
-      next: "Open the brand repo and read its README to see where templates belong. Then write down a plain list of the templates you have today (name + what each is for).",
+      defaultStatus: "done",
+      summary: "Templates migrated, backed up to your external drive; the Google Drive backup is still running.",
+      next: "Just confirm the Google Drive backup finished, then you're done. Optional: skim the brand repo once to confirm the templates landed where you expect.",
       steps: [
-        "Open por-brand-design-system on GitHub and read its README / folder layout",
-        "List every existing Claude Design template (name, brand, what it's for)",
-        "Decide which are keepers and which can be retired",
-        "In Claude.ai chat, with the brand repo attached, ask Claude to move the keepers into the repo's conventions layer",
-        "Review what landed in the repo and confirm it looks right",
-        "Confirm the chat skill (por-social-post-production) still points to the right place"
+        "Templates migrated into the brand repo / Claude",
+        "Backed up to external hard drive",
+        "Google Drive backup finished (was in progress)",
+        "Skim the brand repo to confirm everything is there"
       ],
       details: [
-        "This is a small organizing job, not a coding job. The repo holds the rules (brand conventions); the finished posts stay as Claude Design artifacts.",
-        "The asset repo stays assets-only. Don't copy brand rules into it — the README there points to the brand repo instead."
+        "The asset repo stays assets-only. It points to the brand repo by name instead of copying brand rules."
       ],
       links: [{ label: "Open por-brand-design-system", url: "https://github.com/Point-of-Rental/por-brand-design-system" }]
     },
@@ -197,134 +197,168 @@
       title: "Create the first real batch of assets",
       tag: "claude",
       defaultStatus: "todo",
-      summary: "Screenshots, equipment and vehicle cutouts for both brands — added to the repo with manifest entries. This is the biggest chunk.",
-      next: "Make a small first batch (about 5–10 images per brand) so you can test the pipeline, then use the helper script below to file them. Don't try to fill every category first.",
+      summary: "Screenshots, equipment and vehicle cutouts for both brands. This is now the main bottleneck: nothing else can be fully tested until images exist.",
+      next: "Make a small first batch (about 5 images per category you plan to use, per brand) and get them into the repo. Don't try to fill every category first. Use plain descriptive file names like rental-dashboard-overview.png.",
       steps: [
-        "One-time: download the asset repo to your computer (command 1 below)",
-        "One-time: create the drop-in folders (command 2 below)",
-        "Generate or capture images (Magnific / ChatGPT / screenshots) — this happens outside this tool",
-        "Name each file with plain descriptive words, e.g. rental-dashboard-overview.png",
-        "Drop each file into the matching brand/category folder inside the inbox",
-        "Preview what the script will do (dry run, command 3)",
-        "Run the script for real (command 4)",
-        "Upload to GitHub (commands 5–7)",
-        "Spot-check manifest.json: tags make sense, nothing looks wrong"
+        "Decide the first batch (which categories, roughly how many per brand)",
+        "Generate or capture the images (Magnific / ChatGPT / screenshots) — outside this tool",
+        "Name each file with plain descriptive words",
+        "Get them into the repo: either drag them into the right assets/{brand}/{category} folder on GitHub (Add file → Upload files), or use the helper script below",
+        "Add manifest.json entries (the script does this for you; otherwise ask Claude to write them)",
+        "Run the check (last command below) and spot-check the tags",
+        "Fill the same categories for the other brand"
       ],
       commands: [
         {
-          explain: "1. Download the asset repo to your computer (do this once). It creates a folder called social-asset-library in whatever folder your terminal is in.",
+          explain: "Script route, 1. Download the asset repo to your computer (once). It creates a folder called social-asset-library in whatever folder your terminal is in.",
           cmd: "git clone https://github.com/bensantiagojr/social-asset-library.git"
         },
         {
-          explain: "2. Create an “inbox” folder (next to the repo) with an empty drop-in folder for every brand + category. Run this from the build-dashboard folder.",
+          explain: "Script route, 2. Create an “inbox” folder with an empty drop-in folder for every brand + category. Run from the build-dashboard folder.",
           cmd: "python3 add_assets.py --init --inbox ~/social-asset-inbox"
         },
         {
-          explain: "3. Dry run: shows what would happen to the files in your inbox and changes nothing. Safe to run as often as you like. Change “magnific” to chatgpt or other to match where the images came from.",
+          explain: "Script route, 3. Dry run: shows what would happen to the files in your inbox and changes nothing. Change “magnific” to chatgpt or other to match where the images came from.",
           cmd: "python3 add_assets.py --inbox ~/social-asset-inbox --repo ~/social-asset-library --source magnific --rights generated-internal --dry-run"
         },
         {
-          explain: "4. For real: moves each file into the right assets folder, cleans up its name, and adds its entry to manifest.json. It never overwrites an existing file.",
+          explain: "Script route, 4. For real: moves each file into the right assets folder, cleans up its name, and adds its entry to manifest.json. It never overwrites an existing file.",
           cmd: "python3 add_assets.py --inbox ~/social-asset-inbox --repo ~/social-asset-library --source magnific --rights generated-internal"
         },
         {
-          explain: "5. Step into the repo folder (so the next commands act on it).",
+          explain: "Script route, 5. Step into the repo folder so the next commands act on it.",
           cmd: "cd ~/social-asset-library"
         },
         {
-          explain: "6. Stage and save a snapshot of the new files. “git add -A” means “include everything that changed”; the message in quotes is just a label for the snapshot.",
+          explain: "Script route, 6. Save a snapshot of the new files. “git add -A” means include everything that changed; the message in quotes is just a label.",
           cmd: "git add -A && git commit -m \"Add first asset batch\""
         },
         {
-          explain: "7. Upload the snapshot to GitHub.",
+          explain: "Script route, 7. Upload the snapshot to GitHub.",
           cmd: "git push"
         },
         {
-          explain: "Optional: check that the manifest and the files agree (flags missing files or bad entries).",
+          explain: "Optional, any time: checks that manifest.json and the files agree (flags missing files or bad entries).",
           cmd: "python3 add_assets.py --check --repo ~/social-asset-library"
         }
       ],
       details: [
-        "Tip: the script builds search tags from the file name. “rental-dashboard-overview.png” becomes tags rental, dashboard, overview (plus the category). Good file names = good tags. You can add extra tags to a whole batch with --tags \"mobile,2026\".",
-        "Tip: you can also use --tags and --rights differently for different batches — run the script once per batch.",
+        "The script builds search tags from the file name: “rental-dashboard-overview.png” becomes tags rental, dashboard, overview (plus the category). Good file names mean good tags. Add extra tags to a whole batch with --tags \"mobile,2026\".",
+        "Uploading straight to GitHub works too, but then manifest.json needs matching entries or Claude can't find the images by tag.",
         "If “python3” isn't found, install Python from python.org (free). Nothing else needs installing."
       ]
     },
     {
       id: "editorial",
-      title: "Enable the “por-editorial-style” skill in Claude.ai",
+      title: "Make sure “por-editorial-style” is used everywhere",
       tag: "you",
-      defaultStatus: "todo",
-      summary: "A setting in your Claude.ai account — only you can switch it on.",
-      next: "In Claude.ai, open Settings and find the Skills list, then check whether por-editorial-style is switched on. If it is, tick this off.",
+      defaultStatus: "handoff",
+      summary: "Handed off to another Claude chat: confirm the skill is on and that all copy for the system goes through it.",
+      next: "Paste the handoff below into the other chat. When it reports back, confirm the skill is enabled and that por-social-post-production refers to it.",
       steps: [
-        "Open Claude.ai → Settings → Skills (menu names shift a little; look for the list of skills with on/off toggles)",
-        "Find por-editorial-style and switch it on",
-        "Start a new chat and ask it to “write a two-sentence PoR LinkedIn post” to confirm it applies the style"
+        "Handoff pasted into another Claude chat",
+        "Skill confirmed switched on in your Claude.ai account",
+        "Two test captions (PoR + R360) reviewed",
+        "por-social-post-production references the style skill (or the proposed one-line addition was approved)"
       ],
+      handoff: `Context: I'm standing up a social content system for Point of Rental (PoR) and Record360 (R360), two B2B rental-software brands. Posts and carousels are built as Claude Design artifacts in Claude.ai chat using my saved skill "por-social-post-production".
+
+Your job: make sure the "por-editorial-style" skill is used for ALL written copy in this system: captions, carousel slide text, headlines, CTAs, and Asana/Slack notes that quote post copy.
+
+1. Check that por-editorial-style is enabled in this Claude.ai account (Settings > Skills). If it isn't, tell me and I'll switch it on; don't work around it.
+2. Load it before writing or editing any copy for PoR or R360.
+3. Test it: write two LinkedIn captions (one PoR, one R360) and show me where the style rules changed your wording.
+4. Check whether "por-social-post-production" tells Claude to apply por-editorial-style. If it doesn't, propose the exact one-line addition. Don't edit the skill without my OK.
+
+Don't build posts, touch Claude Design, or change brand visuals. Those live in github.com/Point-of-Rental/por-brand-design-system.`,
       details: [
-        "Heads up: a skill with this name showed up as available in the session that built this tracker, so it may already be on for you. Check the toggle first — you might be done."
-      ],
-      links: [{ label: "Open Claude.ai", url: "https://claude.ai" }]
+        "A skill with this name showed up as available in the session that built this tracker, so it may already be on for you."
+      ]
     },
     {
       id: "metricool",
       title: "Metricool integration",
       tag: "decision",
-      defaultStatus: "todo",
-      summary: "The connector already works. The only open question: stay chat-driven, or script the staging step?",
-      next: "Nothing to build unless you say otherwise. Confirm the default (keep it chat-driven) in the dropdown, then tick this off.",
+      defaultStatus: "elsewhere",
+      summary: "Handled in a separate, already-built dashboard that uses Metricool. You're integrating the two there.",
+      next: "Nothing to build here. Just keep one rule in every handoff: stage posts with createScheduledPost only, never createScheduledPostForReview.",
       decision: {
-        question: "How should posts get staged in Metricool?",
+        question: "How do posts get staged in Metricool?",
+        default: "Through the separate Metricool dashboard",
         options: [
           "Undecided",
-          "Chat-driven via the skill (default)",
+          "Through the separate Metricool dashboard",
+          "Chat-driven via the skill",
           "Scripted / automated (would need a separate build)"
         ]
       },
       steps: [
-        "Confirm the decision above",
-        "Check the skill always uses createScheduledPost (never createScheduledPostForReview)",
-        "Check the brand IDs in the skill: Point of Rental Software = 5102406, Record360 = 5383044"
+        "Metricool dashboard built (separate project)",
+        "Integration between that dashboard and this pipeline",
+        "Confirm every path uses createScheduledPost (never createScheduledPostForReview)",
+        "Brand IDs correct everywhere: Point of Rental Software = 5102406, Record360 = 5383044"
       ],
       details: [
-        "Why chat-driven is the sensible default: the skill already calls the Metricool API correctly, and your sign-off in Asana is the only approval gate. Metricool's own review workflow is deliberately unused.",
-        "Your final sign-off is what triggers Metricool staging — not reviewer replies, since reviewers can be out of office."
+        "Your final sign-off is what triggers Metricool staging — not reviewer replies, since reviewers can be out of office. Asana plus your sign-off is the only approval gate; Metricool's own review workflow is deliberately unused."
       ]
     },
     {
       id: "e2e",
-      title: "First end-to-end test post",
+      title: "First end-to-end test post (+ UTM sheet check)",
       tag: "claude",
-      defaultStatus: "todo",
-      summary: "Build one real post through the whole pipeline to prove everything works together.",
-      next: "Do this after items 3 and 4 (you need a few assets and the style skill). Pick one low-stakes PoR post and run it start to finish in Claude.ai chat.",
+      defaultStatus: "handoff",
+      summary: "Handed off to another Claude chat: run one real PoR post through the whole pipeline, then one for R360, and double-check the UTM sheet is being filled correctly.",
+      next: "Paste the handoff below into the other chat. It works best once a few assets are in the repo (item 3) and the style skill is confirmed (item 4).",
       steps: [
-        "Pick a real, low-stakes post (PoR first; R360 later)",
-        "Build it in chat with por-social-post-production, pulling assets from the asset repo",
-        "Parent Asana task filed (“POR: <title>”) in Social Media Calendar (digital) with Brand = PoR",
-        "Slack DM “ready for your review” arrives — to you only",
-        "You review and give the go-ahead",
-        "Reviewer subtask “Review social <title>” is created and assigned (Michael Peck + Andrew Sherrington)",
-        "You give final sign-off",
-        "Post is staged in Metricool with createScheduledPost (brand 5102406)",
-        "UTM row added — one row per post per channel; only columns A–G and N–R filled",
+        "Handoff pasted into another Claude chat",
+        "Post ID format agreed (suggested: POR-2026-12-001 / R360-2026-12-001) and used in sheet, Asana and Metricool",
+        "Rules and Lists tabs of the UTM sheet reviewed and followed",
+        "PoR post built from repo assets",
+        "Parent Asana task filed (“POR: <title>”, Brand = PoR)",
+        "Slack DM “ready for your review” arrived (to you only)",
+        "You gave the go-ahead; reviewer subtask created (Michael Peck + Andrew Sherrington)",
+        "You gave final sign-off",
+        "Post staged in Metricool with createScheduledPost (brand 5102406)",
+        "UTM rows added, one per channel; UTM check column shows OK",
         "Repeat once for R360 (reviewer: Bryan Osuszek; brand 5383044)"
       ],
+      handoff: `Context: Social content system for Point of Rental (PoR) and Record360 (R360). Assets live in github.com/bensantiagojr/social-asset-library (private; images only, plus manifest.json, which lets Claude find assets by tag). Brand conventions live in github.com/Point-of-Rental/por-brand-design-system. Posts are built as Claude Design artifacts in chat with the saved skill "por-social-post-production". Use por-editorial-style for all copy.
+
+Goal: run ONE real, low-stakes PoR post through the whole pipeline and report anything unclear or broken. Then repeat once for R360.
+
+Pipeline, in order:
+1. Build the post as a Claude Design artifact, pulling images from the asset repo via manifest.json tags.
+2. File the parent Asana task in project "Social Media Calendar (digital)" (gid 1202855667985941). Title "POR: <title>" or "R360: <title>". Set custom field Brand (gid 1214999357262881): PoR = 1214999357262882, R360 = 1214999357262883.
+3. Slack DM to me only: "ready for your review". Stop and wait for my go-ahead.
+4. Only after my go-ahead, create reviewer subtask "Review social <title>":
+   PoR -> Michael Peck (content writer) + Andrew Sherrington (Marketing Director)
+   R360 -> Bryan Osuszek (Record360 Product Manager)
+5. My final sign-off is the ONLY approval gate. Do not wait on reviewer replies (they can be out of office).
+6. After my sign-off, stage in Metricool with createScheduledPost. NEVER use createScheduledPostForReview. Brand IDs: Point of Rental Software = 5102406, Record360 = 5383044.
+
+UTM sheet (Google Sheets, id 1PTOy9FugrZuvV58SasqIIHqjSJLEhBUBDdFZLQsv9gg, "Social Media UTM Tracker"): one tab per brand ("Point of Rental", "Record360"), plus "Lists" and "Rules" tabs. One row per post per channel.
+- Fill ONLY columns A-G (Post ID, Date, Campaign/Initiative, Format, Content ID, Channel, Landing page URL) and N-R (CTA, Status, Asana task, Metricool post ID, Notes).
+- Columns H-M (utm_source, utm_medium, utm_campaign, utm_content, Final URL, UTM check) are formulas. Never write to them. After filling a row, confirm UTM check shows OK.
+- Before writing any rows, read the "Rules" and "Lists" tabs and follow them. Existing rows use lowercase, hyphenated campaigns, medium organic_social, and channel names like linkedin, facebook, instagram, threads, x.
+- Open question: define a Post ID format (suggest POR-2026-12-001 / R360-2026-12-001) and use it in the sheet, the Asana task, and the Metricool post notes so the three can be matched.
+
+Rules: do not touch the brand repo or reimplement image composition; image assembly stays a visual-review step in Claude Design. Don't send anything to Slack, Asana, or Metricool beyond the steps above. At the end, give me a checklist of what worked, what didn't, and what to fix.`,
       details: [
         "Write down anything that felt clunky as you go (use the notes box). Those notes are the to-do list for improving the skill."
-      ]
+      ],
+      links: [{ label: "Open the UTM sheet", url: "https://docs.google.com/spreadsheets/d/1PTOy9FugrZuvV58SasqIIHqjSJLEhBUBDdFZLQsv9gg" }]
     },
     {
       id: "phase2",
       title: "Phase 2: analytics & competitor dashboard (later)",
       tag: "future",
       defaultStatus: "parked",
-      summary: "Performance and competitor dashboard from Metricool data. Parked — not urgent, not building it now.",
-      next: "Nothing right now. Revisit after the first end-to-end test post (item 6). When you're ready, ask in chat to scope it.",
+      summary: "Performance and competitor dashboard from Metricool data. Parked — not urgent. The separate Metricool dashboard may overlap with this; check before scoping.",
+      next: "Nothing right now. Revisit after the first end-to-end test post (item 6).",
       steps: [
         "Wait until item 6 is done",
-        "Decide which questions the dashboard must answer",
+        "Check what the separate Metricool dashboard already covers",
+        "Decide which questions are still unanswered",
         "Scope and build"
       ],
       details: [
@@ -337,6 +371,8 @@
     ["todo", "Not started"],
     ["doing", "In progress"],
     ["done", "Done"],
+    ["handoff", "Handed off"],
+    ["elsewhere", "Handled elsewhere"],
     ["parked", "Parked / later"]
   ];
 
@@ -348,14 +384,25 @@
   };
 
   /* ---------- Saved state (browser only) ---------- */
-  var KEY = "por-social-build-tracker-v1";
+  var KEY = "por-social-build-tracker-v2";
+  var OLD_KEY = "por-social-build-tracker-v1";
   var state = load();
 
   function load() {
     var blank = { status: {}, steps: {}, notes: {}, decisions: {} };
     try {
       var raw = localStorage.getItem(KEY);
-      if (!raw) return blank;
+      if (!raw) {
+        // First open of v2: keep notes and decisions from v1, but start statuses and
+        // checkboxes fresh (the checklist items changed).
+        var old = localStorage.getItem(OLD_KEY);
+        if (old) {
+          var o = JSON.parse(old);
+          blank.notes = o.notes || {};
+          blank.decisions = o.decisions || {};
+        }
+        return blank;
+      }
       var parsed = JSON.parse(raw);
       return {
         status: parsed.status || {},
@@ -401,8 +448,8 @@
 
   function renderCard(item, idx, open) {
     var status = statusOf(item);
-    var isDone = status === "done";
-    var card = el("div", { class: "card" + (isDone ? " done" : "") });
+    var isDone = status === "done" || status === "elsewhere";
+    var card = el("div", { class: "card" + (isDone ? " done" : "") + (status === "handoff" ? " handoff" : "") });
 
     var select = el("select", { class: "status-select", "aria-label": "Status for " + item.title });
     STATUSES.forEach(function (s) {
@@ -425,7 +472,7 @@
     titleBlock.appendChild(el("p", { class: "summary", text: item.summary }));
 
     var head = el("div", { class: "card-head" }, [
-      el("div", { class: "num", text: isDone ? "✓" : String(idx + 1) }),
+      el("div", { class: "num", text: isDone ? "\u2713" : (status === "handoff" ? "\u2192" : String(idx + 1)) }),
       titleBlock,
       select
     ]);
@@ -445,7 +492,7 @@
 
     if (item.decision) {
       var sel = el("select", { "aria-label": item.decision.question });
-      var cur = state.decisions[item.id] || item.decision.options[0];
+      var cur = state.decisions[item.id] || item.decision.default || item.decision.options[0];
       item.decision.options.forEach(function (opt) {
         var o = el("option", { value: opt, text: opt });
         if (opt === cur) o.selected = true;
@@ -476,6 +523,18 @@
         ul.appendChild(li);
       });
       body.appendChild(ul);
+    }
+
+    if (item.handoff) {
+      body.appendChild(el("h3", { text: "Handoff \u2014 paste this into another Claude chat" }));
+      var hbtn = el("button", { text: "Copy handoff" });
+      hbtn.addEventListener("click", function () { copyText(item.handoff, hbtn, "Copy handoff"); });
+      body.appendChild(el("div", { class: "cmd" }, [
+        el("div", { class: "code", style: "align-items:flex-start;" }, [
+          el("code", { text: item.handoff, style: "white-space:pre-wrap;word-break:normal;" }),
+          hbtn
+        ])
+      ]));
     }
 
     if (item.commands && item.commands.length) {
@@ -522,16 +581,21 @@
 
   function updateProgress() {
     var counted = ITEMS.filter(function (i) { return i.id !== "phase2"; });
-    var done = counted.filter(function (i) { return statusOf(i) === "done"; }).length;
+    function n(st) { return counted.filter(function (i) { return statusOf(i) === st; }).length; }
+    var done = n("done") + n("elsewhere");
+    var handed = n("handoff");
     var pct = Math.round((done / counted.length) * 100);
     document.getElementById("bar").style.width = pct + "%";
     var parked = ITEMS.length - counted.length;
     document.getElementById("progress-label").textContent =
-      done + " of " + counted.length + " build steps done" + (parked ? " (+ " + parked + " future item parked)" : "");
+      done + " of " + counted.length + " build steps done or handled elsewhere" +
+      (handed ? " \u00B7 " + handed + " handed off to another chat" : "") +
+      (parked ? " \u00B7 " + parked + " future item parked" : "");
   }
 
-  function copyText(text, btn) {
-    function ok() { btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = "Copy"; }, 1400); }
+  function copyText(text, btn, label) {
+    label = label || "Copy";
+    function ok() { btn.textContent = "Copied!"; setTimeout(function () { btn.textContent = label; }, 1400); }
     if (navigator.clipboard && window.isSecureContext !== false) {
       navigator.clipboard.writeText(text).then(ok, fallback);
     } else { fallback(); }
